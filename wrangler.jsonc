@@ -2,30 +2,40 @@
   "name": "egress-tests",
   "main": "src/index.ts",
   "compatibility_date": "2026-02-06",
-  "compatibility_flags": ["nodejs_compat", "experimental"],
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": true,
+    "enabled": true
   },
   "containers": [
     {
       "image": "./Dockerfile",
       "class_name": "EgressTestContainer",
       "name": "egress-test-container",
-      "max_instances": 2,
+      "max_instances": 2
     },
+    {
+      "image": "./Dockerfile",
+      "class_name": "EgressTest1Container",
+      "name": "egress-test1-container",
+      "max_instances": 2
+    }
   ],
   "durable_objects": {
     "bindings": [
       {
         "class_name": "EgressTestContainer",
-        "name": "CONTAINER",
+        "name": "CONTAINER"
       },
-    ],
+      {
+        "class_name": "EgressTest1Container",
+        "name": "CONTAINER1"
+      }
+    ]
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["EgressTestContainer"],
-    },
-  ],
+      "new_sqlite_classes": ["EgressTestContainer", "EgressTest1Container"]
+    }
+  ]
 }

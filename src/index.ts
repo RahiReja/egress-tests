@@ -21,13 +21,33 @@ export class EgressTestContainer extends Container {
     };
   }
 }
+export class EgressTest1Container extends Container {
+  defaultPort = 8080;
+  sleepAfter = "3m";
+  enableInternet = false;
+  interceptHttps = true;
+
+  // allowedHosts gates everything: only these hosts can reach outbound/internet.
+  // 'by-host.com' is included so the outboundByHost handler can run.
+  allowedHosts = ["allowed.com", "by-host.com", "*.globtest.com"];
+  deniedHosts = ["denied.com"];
+
+  constructor(ctx: any, env: any) {
+    super(ctx, env);
+    this.entrypoint = ["node", "server.js"];
+    this.envVars = {
+      NODE_EXTRA_CA_CERTS: "/etc/cloudflare/certs/cloudflare-containers-ca.crt"
+    };
+  }
+}
 
 EgressTestContainer.outboundByHost = {
   "by-host.com": (_req: Request) => {
     const res = new Response("outboundByHost: by-host.com");
-    res.headers.append("Set-Cookie", "test1=by-host1; Path=/");
-    res.headers.append("Set-Cookie", "test2=by-host2; Path=/");
-    console.log(res.headers.getAll("Set-Cookie")); // Logs both cookies
+    // res.headers.append("Set-Cookie", "cookie3=value3; Path=/");
+    // res.headers.append("Set-Cookie", "cookie4=value4; Path=/");
+    res.headers.append("Set-Cookie", "cookie3=value3; Path=/");
+    //console.log(res); // Logs both cookies
     return res;
   },
   "*.globtest.com": (req: Request) => {
@@ -52,7 +72,10 @@ export default {
       if (url.pathname === "/proxy_https") {
         const res = await container.containerFetch(request);
         // return await container.containerFetch(request);
-        console.log("Handler result:", res.headers.getAll("Set-Cookie")); // Logs both cookies if present
+        console.log("Handler result:", res); // Logs both cookies if present
+        // for (const key of res.headers.keys()) {
+        //   console.log(`Header: ${key} = ${res.headers.get(key)}`);
+        // }
         return res;
       }
       if (url.pathname === "/config/deny-host") {
